@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peneira">
+<title>Peneira</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="logo-icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root { --bg: #0d1220; --surface: #151c2e; --field: #0f1627; --ink: #e8ecf5; --muted: #9aa4bb; --line: #263049; --gold: #d6b450; --gold-soft: #2f2a17; --ok: #5ccf94; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.5; min-height: 100vh; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 40px; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.01em; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.grade { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .grade { grid-template-columns: minmax(0, 1fr); } }
+.caixa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+.caixa-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.caixa-h b { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+form { padding: 16px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; }
+.campo { display: flex; flex-direction: column; gap: 6px; grid-column: span 6; min-width: 0; }
+.c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; }
+@media (max-width: 480px) { .c2, .c3, .c4 { grid-column: span 6; } .campo.mini { grid-column: span 3; } }
+label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+label small { font-weight: 400; color: #6b7590; }
+input, textarea { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; padding: 10px 12px; }
+input:focus, textarea:focus { border-color: var(--gold); outline: none; }
+textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
+input::placeholder, textarea::placeholder { color: #5f6984; }
+.dica { font-size: 0.8rem; color: #6b7590; }
+.saida { margin: 0; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; min-height: 260px; }
+.saida:empty::before { content: "O texto pronto aparece aqui enquanto você preenche."; color: #6b7590; }
+.btn { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 9px; padding: 7px 14px; font-weight: 600; font-size: 0.9rem; }
+.btn:hover { border-color: var(--gold); }
+.btn.ouro { background: var(--gold); border-color: var(--gold); color: #141006; }
+.btn.ouro.ok { background: var(--ok); border-color: var(--ok); }
+.resumo { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.resumo:empty { display: none; }
+.tag { font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+.tag.verde { background: #15302a; color: var(--ok); }
+.lado { position: sticky; top: 16px; }
+@media (max-width: 820px) { .lado { position: static; } }
+.copiar-grande { width: 100%; padding: 14px; font-size: 1rem; border-radius: 12px; }
+@media (min-width: 821px) { .copiar-grande { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Peneira</h1>
+      <p>Preencha os campos. O texto se arruma sozinho, pronto para copiar.</p>
+    </div>
+    <button class="btn" id="limpar" type="button">Limpar tudo</button>
+  </header>
+
+  <div class="grade">
+    <section class="caixa">
+      <div class="caixa-h"><b>Dados do cliente</b></div>
+      <form id="form" autocomplete="off" onsubmit="return false">
+        <div class="campo c4"><label for="autuado">Autuado</label><input id="autuado" placeholder="Nome completo"></div>
+        <div class="campo c2"><label for="valor">Valor</label><input id="valor" inputmode="decimal" placeholder="900"></div>
+        <div class="campo"><label for="crime">Crime</label><input id="crime" placeholder="Ex.: tráfico"></div>
+        <div class="campo c4"><label for="forum">Fórum</label><input id="forum" placeholder="Ex.: Colatina"></div>
+        <div class="campo c2 mini"><label for="ac">AC</label><input id="ac" placeholder="03"></div>
+        <div class="campo c2 mini"><label for="parentesco">Parentesco</label><input id="parentesco" list="parentescos" placeholder="irmã"></div>
+        <div class="campo c4"><label for="familiar">Nome do familiar</label><input id="familiar" placeholder="Ex.: Fabiana"></div>
+        <div class="campo"><label for="tels">Telefones <small>— pode colar a lista inteira</small></label>
+          <textarea id="tels" spellcheck="false" placeholder="(27) 997557843&#10;VIVO&#10;Data de ativação/portabilidade:&#10;02/04/2026&#10;Abrir&#10;(27) 32164793&#10;…"></textarea>
+          <span class="dica">Ficam só os celulares. Operadora, datas, “Abrir”, fixos e repetidos saem sozinhos.</span>
+        </div>
+      </form>
+      <datalist id="parentescos"><option value="mãe"><option value="pai"><option value="irmã"><option value="irmão"><option value="esposa"><option value="esposo"><option value="companheira"><option value="companheiro"><option value="filha"><option value="filho"><option value="tia"><option value="tio"><option value="avó"><option value="avô"><option value="prima"><option value="primo"><option value="namorada"><option value="cunhada"><option value="cunhado"><option value="sogra"></datalist>
+    </section>
+
+    <section class="caixa lado">
+      <div class="caixa-h"><b>Texto pronto</b><button class="btn ouro" id="copiar" type="button">Copiar</button></div>
+      <div class="saida" id="saida" aria-live="polite"></div>
+      <div class="resumo" id="resumo"></div>
+    </section>
+  </div>
+  <button class="btn ouro copiar-grande" id="copiar2" type="button">Copiar</button>
+</div>
+
+<script src="logica.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const v = (id) => $(id).value.replace(/\s+/g, " ").trim();
+function montar() {
+  const linhas = [];
+  const nome = v("autuado").toUpperCase(), valor = Organizar.valorCampo(v("valor"));
+  if (nome || valor) linhas.push("autuado: " + nome + (valor ? (nome ? " " : "") + "(" + valor + ")" : ""));
+  if (v("crime")) linhas.push("crime: " + v("crime"));
+  if (v("forum")) linhas.push("forum: " + v("forum"));
+  if (v("ac")) linhas.push("AC: " + v("ac"));
+  if (v("parentesco") || v("familiar")) linhas.push((v("parentesco") || "familiar") + ": " + v("familiar"));
+  const t = Organizar.telefones($("tels").value);
+  if (t.texto) linhas.push(t.texto);
+  $("saida").textContent = linhas.join("\n");
+  const tags = [];
+  if (t.celulares) tags.push(["verde", t.celulares + (t.celulares === 1 ? " celular" : " celulares")]);
+  if (t.fixos) tags.push(["", t.fixos + (t.fixos === 1 ? " fixo removido" : " fixos removidos")]);
+  if (t.repetidos) tags.push(["", t.repetidos + (t.repetidos === 1 ? " repetido removido" : " repetidos removidos")]);
+  $("resumo").replaceChildren(...tags.map(([c, x]) => { const s = document.createElement("span"); s.className = "tag " + c; s.textContent = x; return s; }));
+}
+async function copiar() {
+  const t = $("saida").textContent;
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  for (const b of [$("copiar"), $("copiar2")]) { b.textContent = "Copiado ✓"; b.classList.add("ok"); }
+  clearTimeout(copiar.t); copiar.t = setTimeout(() => { for (const b of [$("copiar"), $("copiar2")]) { b.textContent = "Copiar"; b.classList.remove("ok"); } }, 1600);
+}
+$("form").addEventListener("input", montar);
+// Enter jumps to the next field instead of doing nothing
+$("form").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target.tagName === "TEXTAREA") return;
+  e.preventDefault();
+  const campos = [...$("form").querySelectorAll("input, textarea")];
+  const i = campos.indexOf(e.target); if (campos[i + 1]) campos[i + 1].focus();
+});
+$("copiar").addEventListener("click", copiar);
+$("copiar2").addEventListener("click", copiar);
+$("limpar").addEventListener("click", () => { $("form").querySelectorAll("input, textarea").forEach((x) => (x.value = "")); montar(); $("autuado").focus(); });
+montar();
+</script>
+</body>
+</html>
