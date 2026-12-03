@@ -19,14 +19,17 @@
   // Phone-like runs: optional +55, optional (DDD), 8–9 digits with spaces/dots/dashes.
   const RE_TEL = /(?:\+?55[\s.-]*)?(?:\(\s*\d{2}\s*\)|\b\d{2})?[\s.-]*\d{4,5}[\s.-]?\d{4}\b/g;
 
+  // Rule: the first digit after the area code decides. 3 = landline → removed.
+  // 8 or 9 (and other non-3 digits) are kept. 0 or 1 is never a real number → removed.
   function analisarTelefone(bruto) {
     let d = bruto.replace(/\D/g, "");
     if (d.length >= 12 && d.startsWith("55")) d = d.slice(2);
-    if (d.length === 11 && d[2] === "9") return { tipo: "cel", chave: d, txt: "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7) };
-    if (d.length === 9 && d[0] === "9") return { tipo: "cel", chave: d, txt: d.slice(0, 5) + "-" + d.slice(5) };
-    if (d.length === 10 || d.length === 8 || d.length === 11) return { tipo: "fixo" }; // landline or a broken number
-    if (d.length === 9) return { tipo: "fixo" };
-    return null; // not a phone (e.g. a process number) — leave the text alone
+    let ddd = "", num = d;
+    if (d.length === 10 || d.length === 11) { ddd = d.slice(0, 2); num = d.slice(2); }
+    else if (d.length !== 8 && d.length !== 9) return null; // not a phone (e.g. a process number) — leave the text alone
+    if (num[0] === "3" || num[0] === "0" || num[0] === "1") return { tipo: "fixo" };
+    const corpo = num.length === 9 ? num.slice(0, 5) + "-" + num.slice(5) : num.slice(0, 4) + "-" + num.slice(4);
+    return { tipo: "cel", chave: num, txt: (ddd ? "(" + ddd + ") " : "") + corpo };
   }
 
   function formatarValor(n) {
@@ -91,7 +94,7 @@
   // Phones field: keep only the cell numbers, one per line
   function telefones(texto) {
     const r = organizar(texto);
-    r.linhas = r.linhas.filter((l) => /^\(\d{2}\) 9\d{4}-\d{4}$|^9\d{4}-\d{4}$/.test(l));
+    r.linhas = r.linhas.filter((l) => /^(\(\d{2}\) )?\d{4,5}-\d{4}$/.test(l));
     r.texto = r.linhas.join("\n");
     return r;
   }

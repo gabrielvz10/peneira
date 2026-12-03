@@ -79,7 +79,7 @@ input::placeholder, textarea::placeholder { color: #5f6984; }
         <div class="campo c4"><label for="familiar">Nome do familiar</label><input id="familiar" placeholder="Ex.: Fabiana"></div>
         <div class="campo"><label for="tels">Telefones <small>— pode colar a lista inteira</small></label>
           <textarea id="tels" spellcheck="false" placeholder="(27) 997557843&#10;VIVO&#10;Data de ativação/portabilidade:&#10;02/04/2026&#10;Abrir&#10;(27) 32164793&#10;…"></textarea>
-          <span class="dica">Ficam só os celulares. Operadora, datas, “Abrir”, fixos e repetidos saem sozinhos.</span>
+          <span class="dica">Saem sozinhos: números que começam com 3 depois do DDD, repetidos, operadora, datas e “Abrir”.</span>
         </div>
       </form>
       <datalist id="parentescos"><option value="mãe"><option value="pai"><option value="irmã"><option value="irmão"><option value="esposa"><option value="esposo"><option value="companheira"><option value="companheiro"><option value="filha"><option value="filho"><option value="tia"><option value="tio"><option value="avó"><option value="avô"><option value="prima"><option value="primo"><option value="namorada"><option value="cunhada"><option value="cunhado"><option value="sogra"></datalist>
@@ -110,7 +110,7 @@ function montar() {
   if (t.texto) linhas.push(t.texto);
   $("saida").textContent = linhas.join("\n");
   const tags = [];
-  if (t.celulares) tags.push(["verde", t.celulares + (t.celulares === 1 ? " celular" : " celulares")]);
+  if (t.celulares) tags.push(["verde", t.celulares + (t.celulares === 1 ? " número" : " números")]);
   if (t.fixos) tags.push(["", t.fixos + (t.fixos === 1 ? " fixo removido" : " fixos removidos")]);
   if (t.repetidos) tags.push(["", t.repetidos + (t.repetidos === 1 ? " repetido removido" : " repetidos removidos")]);
   $("resumo").replaceChildren(...tags.map(([c, x]) => { const s = document.createElement("span"); s.className = "tag " + c; s.textContent = x; return s; }));
